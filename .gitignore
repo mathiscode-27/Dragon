@@ -1,0 +1,6 @@
+.import/
+.godot/
+export/
+*.exe
+*.pck
+*.material

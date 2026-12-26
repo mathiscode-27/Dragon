@@ -1,0 +1,15 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+path="res://.import/This Is Berk.mp3-74f4a8e82f6123bdd15c321cbe750076.mp3str"
+
+[deps]
+
+source_file="res://This Is Berk.mp3"
+dest_files=[ "res://.import/This Is Berk.mp3-74f4a8e82f6123bdd15c321cbe750076.mp3str" ]
+
+[params]
+
+loop=true
+loop_offset=0

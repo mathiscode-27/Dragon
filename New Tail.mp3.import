@@ -1,0 +1,15 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+path="res://.import/New Tail.mp3-e07ad17cebaee8968d8823390b9f7b40.mp3str"
+
+[deps]
+
+source_file="res://New Tail.mp3"
+dest_files=[ "res://.import/New Tail.mp3-e07ad17cebaee8968d8823390b9f7b40.mp3str" ]
+
+[params]
+
+loop=true
+loop_offset=0
