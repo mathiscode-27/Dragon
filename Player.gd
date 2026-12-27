@@ -1,5 +1,7 @@
 extends KinematicBody
 
+const Personnages = preload("res://Personnages.gd")
+
 export var speed = 5.0
 export var run_speed = 10.0
 export var jump_force = 10.0
@@ -26,7 +28,7 @@ export var glide_fall = 14.0        # vitesse de chute en planant (Espace en l'a
 export var vitesse_chute_couche = 7.0  # au-delà de cette vitesse de chute, le corps se couche à l'horizontale
 export var sensibilite_manette = 2.6
 export var hip_height = 0.95        # hauteur des hanches (pivot du corps en plané)
-export var glide_tilt = 0      # 1.5708 = corps tout à fait à l'horizontal en chute (0 = debout)
+export var glide_tilt = 1.5708      # 1.5708 = corps tout à fait à l'horizontal en chute (0 = debout)
 export var zone_regen_depart = true      # crée une zone de régénération au point d'apparition (là où tu reviens quand tu meurs)
 export var zone_regen_script = "res://RegenZone.gd"
 export var zone_regen_rayon = 4.0
@@ -60,11 +62,19 @@ var escalier_timer = 0.0
 var marche_grace = 0.0
 var marche_y0 = 0.0
 var dernier_sol_y = 0.0
+var perso_def = {}            # fiche du personnage choisi (voir Personnages.gd), vide pour Harold
 
 func _ready():
 	add_to_group("player")
 	spawn_point = global_transform.origin
 	hp = max_hp
+
+	var jeu0 = get_node_or_null("/root/Jeu")
+	if jeu0 != null:
+		var def = Personnages.fiche(str(jeu0.get("personnage")))
+		if not def.empty():
+			adopter_personnage(def)
+			call_deferred("adopter_dragon")
 
 	model = $Model
 	anim = model.find_node("AnimationPlayer", true, false)
@@ -88,6 +98,58 @@ func _ready():
 
 	build_ui()
 	Input.set_mouse_mode(Input.MOUSE_MODE_CAPTURED)
+
+# ---------------- personnages choisis dans le menu (table : Personnages.gd) ----------------
+# Le modèle d'Harold est retiré du noeud Model et remplacé par celui du personnage. Les animations ont les mêmes noms
+# (idle, walk, run, jump, glide, sit, stairs_walk, stairs_run) : tout le reste du jeu fonctionne sans changement.
+func adopter_personnage(def):
+	var chemin = str(def.get("modele", ""))
+	if chemin == "" or not ResourceLoader.exists(chemin):
+		print("Player : modèle ", chemin, " introuvable, Harold est conservé")
+		return
+	var m = $Model
+	var r = null
+	if chemin.ends_with(".gd"):
+		r = Spatial.new()
+		r.set_script(load(chemin))
+	else:
+		r = load(chemin).instance()
+	r.name = "Perso"
+	for c in m.get_children():
+		m.remove_child(c)
+		c.queue_free()
+	var e = float(def.get("echelle", 1.0))
+	m.scale = Vector3(e, e, e)
+	m.add_child(r)
+	perso_def = def
+
+# Le dragon de départ (Krokmou) est remplacé par le dragon du personnage, au même endroit
+func adopter_dragon():
+	var chemin = str(perso_def.get("dragon", ""))
+	if chemin == "" or not ResourceLoader.exists(chemin):
+		return
+	var t = load(chemin).instance()
+	var k = null
+	for d in get_tree().get_nodes_in_group("dragon"):
+		k = d
+		break
+	var place = global_transform.origin + Vector3(3, 0, 0)
+	var parent = get_parent()
+	if k != null:
+		place = k.global_transform
+		parent = k.get_parent()
+		k.remove_from_group("dragon")
+		k.queue_free()
+	parent.add_child(t)
+	if k != null:
+		t.global_transform = place
+	else:
+		t.global_transform.origin = place
+	t.id_dragon = "krokmou"                       # mêmes règles que le dragon de départ (gratuit, sans compétence)
+	var dec = perso_def.get("decalage_pilote", null)
+	if dec != null:
+		t.decalage_pilote = dec
+	last_dragon = t
 
 # ---------------- interface ----------------
 func build_ui():

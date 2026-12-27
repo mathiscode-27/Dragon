@@ -13,7 +13,7 @@ export var texte_credits = "Jeu créé par Mathis"
 # dispo = false : personnage visible mais pas encore jouable (« bientôt »)
 var personnages = [
 	{"id": "harold", "nom": "Harold", "dragon": "Krokmou", "dispo": true},
-	{"id": "astrid", "nom": "Astrid", "dragon": "Tempête", "dispo": false},
+	{"id": "astrid", "nom": "Astrid", "dragon": "Tempête", "dispo": true},
 	{"id": "rustik", "nom": "Rustik", "dragon": "Krochefer", "dispo": false},
 	{"id": "varek", "nom": "Varek", "dragon": "Gronck", "dispo": false}
 ]
